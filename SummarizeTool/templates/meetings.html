@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Recent Meetings - Palo Alto Meeting Summarizer{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h1>Recent Palo Alto City Council Meetings</h1>
+        <p class="lead">Select a meeting to download, transcribe, and summarize.</p>
+
+        {% if videos %}
+            <div class="row">
+                {% for video in videos %}
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <img src="{{ video.thumbnail }}" class="card-img-top" alt="Video thumbnail">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ video.title }}</h5>
+                            <p class="card-text">
+                                <small class="text-muted">Published: {{ video.published_at[:10] }}</small>
+                            </p>
+                            <p class="card-text">{{ video.description[:150] }}{% if video.description|length > 150 %}...{% endif %}</p>
+                            
+                            <div class="d-grid gap-2">
+                                <a href="{{ url_for('process_video', video_id=video.video_id) }}" 
+                                   class="btn btn-primary">
+                                    Process & Summarize
+                                </a>
+                                <a href="https://www.youtube.com/watch?v={{ video.video_id }}" 
+                                   target="_blank" class="btn btn-outline-secondary">
+                                    Watch on YouTube
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-warning">
+                <h4>No recent meetings found</h4>
+                <p>Check your YouTube API configuration or try again later.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const processButtons = document.querySelectorAll('a[href*="process_video"]');
+    
+    processButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            button.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> Processing...';
+            button.classList.add('disabled');
+        });
+    });
+});
+</script>
+{% endblock %}

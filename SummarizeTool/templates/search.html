@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Search Meetings - Palo Alto Meeting Summarizer{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h1>Search Meeting Summaries</h1>
+        <p class="lead">Find specific topics, decisions, or discussions from past meetings.</p>
+
+        <form method="GET" class="mb-4">
+            <div class="input-group">
+                <input type="text" class="form-control" name="q" value="{{ query }}" 
+                       placeholder="Search for topics, decisions, or keywords...">
+                <button class="btn btn-primary" type="submit">Search</button>
+            </div>
+        </form>
+
+        {% if query %}
+            <h3>Search Results for "{{ query }}"</h3>
+            
+            {% if results %}
+                <p class="text-muted">Found {{ results|length }} meeting(s) containing your search term.</p>
+                
+                {% for result in results %}
+                <div class="card meeting-card">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ result.meeting_title }}</h5>
+                        <p class="timestamp">
+                            {% if result.meeting_date %}
+                                Meeting Date: {{ result.meeting_date[:10] }} | 
+                            {% endif %}
+                            Summarized: {{ result.summarized_at[:10] }}
+                        </p>
+                        
+                        {% if result.summary %}
+                            <div class="summary-content">
+                                {{ result.summary[:400] }}{% if result.summary|length > 400 %}...{% endif %}
+                            </div>
+                        {% elif result.detailed_summary %}
+                            <div class="summary-content">
+                                {{ result.detailed_summary[:400] }}{% if result.detailed_summary|length > 400 %}...{% endif %}
+                            </div>
+                        {% endif %}
+                        
+                        <div class="mt-3">
+                            <a href="{{ url_for('view_summary', video_id=result.video_id) }}" class="btn btn-outline-primary">
+                                Read Full Summary
+                            </a>
+                            <a href="https://www.youtube.com/watch?v={{ result.video_id }}" target="_blank" class="btn btn-outline-secondary">
+                                Watch Video
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="alert alert-info">
+                    <h4>No results found</h4>
+                    <p>No meetings found containing "{{ query }}". Try different keywords or broader terms.</p>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="alert alert-secondary">
+                <h4>Search Tips</h4>
+                <ul>
+                    <li>Search for specific topics like "budget", "development", "zoning"</li>
+                    <li>Look for decision keywords like "approved", "denied", "postponed"</li>
+                    <li>Find discussions about locations like "downtown", "university avenue"</li>
+                    <li>Search for specific council member names or public speakers</li>
+                </ul>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
